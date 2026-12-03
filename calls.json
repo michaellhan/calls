@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-02T07:53:00-05:00",
+  "updatedAt": "2026-12-02T20:47:45-05:00",
   "timeZone": "America/New_York",
   "calls": [
     {
@@ -82,7 +82,7 @@
       "category": "networking",
       "start": "2026-12-02T16:00:00-05:00",
       "end": "2026-12-02T16:30:00-05:00",
-      "status": "scheduled",
+      "status": "completed",
       "format": "Video call",
       "prep": [
         "Prepare a short introduction and one project to discuss in depth.",
@@ -97,7 +97,7 @@
       "category": "jobs",
       "start": "2026-12-02T17:30:00-05:00",
       "end": "2026-12-02T18:00:00-05:00",
-      "status": "scheduled",
+      "status": "completed",
       "format": "Video call",
       "prep": [
         "Review the conversation with Michael Chen.",
@@ -163,6 +163,21 @@
       "prep": [
         "Invitation offered December 3 or 4; an exact slot is not confirmed.",
         "Prepare examples of contributions to the CREL and HSPH project."
+      ]
+    },
+    {
+      "id": "tomex-aryan-technical-pending",
+      "organization": "Tomex",
+      "person": "Aryan Poonacha",
+      "title": "Technical interview",
+      "category": "jobs",
+      "start": null,
+      "end": null,
+      "status": "pending",
+      "format": "Video call",
+      "prep": [
+        "Scheduling invitation received; an exact slot is not confirmed.",
+        "Review technical fundamentals and be ready to explain project design choices and tradeoffs."
       ]
     }
   ]
