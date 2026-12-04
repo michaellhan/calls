@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T20:34:58-05:00",
+  "updatedAt": "2026-12-04T15:19:02-05:00",
   "timeZone": "America/New_York",
   "calls": [
     {
@@ -145,7 +145,9 @@
       "end": "2026-12-17T17:00:00-05:00",
       "status": "scheduled",
       "format": "Video call",
-      "prep": []
+      "prep": [
+        "Sign the required NDA before the interview."
+      ]
     },
     {
       "id": "mechanize-review-2026-12-22",
@@ -190,6 +192,20 @@
       "prep": [
         "Scheduling invitation received; an exact slot is not confirmed.",
         "Review technical fundamentals and be ready to explain project design choices and tradeoffs."
+      ]
+    },
+    {
+      "id": "volley-henry-pending",
+      "organization": "Volley",
+      "person": "Henry Dowling",
+      "title": "Founder intro",
+      "category": "networking",
+      "start": null,
+      "end": null,
+      "status": "pending",
+      "format": "Video call",
+      "prep": [
+        "Availability shared; awaiting a confirmed time."
       ]
     }
   ]
