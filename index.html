@@ -1,101 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Calls · Michael Han</title>
 <meta name="robots" content="noindex">
-<style>
-:root{--bg:#f6f4ef;--fg:#16150f;--muted:#8a867b;--border:#dcd8cd;--accent:#c2410c}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-main{max-width:720px;margin:0 auto;padding:48px 20px 80px}
-h1{font:400 40px/1.1 Georgia,serif;margin:0 0 6px}
-h2{font-size:12px;font-weight:600;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:36px 0 8px}
-.sub{color:var(--muted);margin:0 0 20px}
-a{color:var(--accent)}
-button{font:inherit;color:inherit;background:none;border:1px solid var(--border);padding:4px 10px;cursor:pointer;border-radius:2px}
-button:hover{border-color:var(--fg)}
-button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.item{border-top:1px solid var(--border)}
-.item:last-child{border-bottom:1px solid var(--border)}
-.row{display:grid;grid-template-columns:170px 1fr auto;gap:12px;width:100%;text-align:left;border:0;padding:12px 0;align-items:baseline}
-.row:hover{border:0;background:rgba(0,0,0,.025)}
-.when{color:var(--accent)}.when span{display:block}
-.org{font-weight:600}
-.cat{color:var(--muted);font-size:12px}
-.det{padding:0 0 14px 182px;color:var(--fg)}
-.det p{margin:2px 0}.det ul{margin:4px 0 0;padding-left:18px}
-.muted .when,.muted .org{color:var(--muted)}.muted{color:var(--muted)}
-.err{border:1px solid var(--accent);color:var(--accent);padding:12px;margin:20px 0}
-.empty{color:var(--muted);padding:12px 0}
-details.done>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:36px 0 8px}
-@media(max-width:560px){main{padding:32px 16px 64px}h1{font-size:32px}.row{grid-template-columns:1fr auto}.when{grid-column:1/-1}.det{padding-left:0}}
-</style></head><body><main>
-<h1>Calls</h1>
-<p class="sub" id="meta">Loading…</p>
-<div id="filters" role="group" aria-label="Filter by category"></div>
-<div id="app" aria-live="polite"></div>
-<noscript><p>JavaScript is needed to render this page. Raw data: <a href="calls.json">calls.json</a>.</p></noscript>
-<footer style="margin-top:40px;font-size:12px"><a href="/">michael-han.com</a> · <a href="https://github.com/michaellhan/calls">source</a></footer>
-</main>
-<script>
-(function(){
-var app=document.getElementById('app'),meta=document.getElementById('meta'),fl=document.getElementById('filters');
-var data=null,filter='all',open={},doneOpen=false,TZ='America/New_York';
-function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function fmt(s,e){if(!s)return'Unscheduled';var d=new Date(s);if(isNaN(d))return'Invalid date';
-var o={timeZone:TZ};var a=d.toLocaleDateString('en-US',Object.assign({weekday:'short',month:'short',day:'numeric',year:'numeric'},o));
-var t=function(x){return new Date(x).toLocaleTimeString('en-US',Object.assign({hour:'numeric',minute:'2-digit'},o))};
-return a+' · '+t(s)+(e&&!isNaN(new Date(e))?' to '+t(e):'')}
-function startMs(c){var r=c.start;return r?new Date(r).getTime():null}
-function isPast(c){if(c.status==='completed'||c.status==='done')return true;if(!c.start)return false;var e=startMs(c);return e!=null&&e<Date.now()}
-function item(c,past){
-var w=el('div','item'+(past?' muted':'')),id=String(c.id),k=id;
-var b=el('button','row');b.type='button';b.setAttribute('aria-expanded',open[k]?'true':'false');b.dataset.call=id;
-var when=el('span','when');fmt(c.start,c.end).split(' · ').forEach(function(part){when.appendChild(el('span','',part))});b.appendChild(when);
-var m=el('span');m.appendChild(el('span','org',c.organization||'Untitled'));
-var sub=[c.person,c.title].filter(Boolean).join(' · ');if(sub)m.appendChild(el('span','',', '+sub));
-b.appendChild(m);var tag=el('span','cat',c.category||'');tag.appendChild(el('span','',open[k]?' −':' +'));b.appendChild(tag);
-var d=el('div','det');d.hidden=!open[k];
-[['Status',c.status==='scheduled'&&past?'scheduled (date passed)':c.status],['Format',c.format]].forEach(function(p){if(p[1])d.appendChild(el('p','',p[0]+': '+p[1]))});
-if(Array.isArray(c.prep)&&c.prep.length){var u=el('ul');c.prep.forEach(function(x){u.appendChild(el('li','',x))});d.appendChild(u)}
-b.onclick=function(){open[k]=!open[k];b.setAttribute('aria-expanded',open[k]);d.hidden=!open[k];tag.lastChild.textContent=open[k]?' −':' +'};
-w.appendChild(b);w.appendChild(d);return w}
-function section(title,list,past){var s=el('section');s.appendChild(el('h2','',title));
-if(!list.length)s.appendChild(el('div','empty','None'));list.forEach(function(c){s.appendChild(item(c,past))});return s}
-function render(){
-var previous=app.querySelector('details.done');if(previous)doneOpen=previous.open;
-var focused=document.activeElement,focusCall=focused&&focused.dataset&&focused.dataset.call,focusFilter=focused&&focused.dataset&&focused.dataset.filter;
-app.textContent='';fl.textContent='';
-var all=data.calls,cats=[];all.forEach(function(c){if(c.category&&cats.indexOf(c.category)<0)cats.push(c.category)});
-if(filter!=='all'&&cats.indexOf(filter)<0)filter='all';
-if(cats.length>1)['all'].concat(cats).forEach(function(c){var b=el('button','',c);b.type='button';b.setAttribute('aria-pressed',c===filter);b.dataset.filter=c;b.onclick=function(){filter=c;render()};fl.appendChild(b)});
-var l=all.filter(function(c){return filter==='all'||c.category===filter});
-var up=l.filter(function(c){return c.status!=='pending'&&c.start&&!isPast(c)}).sort(function(a,b){return new Date(a.start)-new Date(b.start)});
-var pend=l.filter(function(c){return c.status==='pending'&&!c.start});
-var done=l.filter(function(c){return c.status!=='pending'&&isPast(c)}).sort(function(a,b){return new Date(b.start||0)-new Date(a.start||0)});
-app.appendChild(section('Upcoming',up,false));
-if(pend.length)app.appendChild(section('To schedule',pend,false));
-if(done.length){var dt=el('details','done');dt.open=doneOpen;
-dt.appendChild(el('summary','','Completed ('+done.length+')'));done.forEach(function(c){dt.appendChild(item(c,true))});app.appendChild(dt)}
-var target=focusCall?[].find.call(app.querySelectorAll('[data-call]'),function(n){return n.dataset.call===focusCall}):focusFilter?[].find.call(fl.querySelectorAll('[data-filter]'),function(n){return n.dataset.filter===focusFilter}):null;if(target&&target.focus)target.focus({preventScroll:true});
-}
-function fail(m){app.textContent='';var e=el('div','err','Could not load calls.json: '+m);e.setAttribute('role','alert');app.appendChild(e);meta.textContent=''}
-fetch('./calls.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){
-if(!j||!Array.isArray(j.calls))throw new Error('bad format');
-if(j.timeZone!=='America/New_York')throw new Error('timeZone must be America/New_York');
-var ids=new Set(),datePattern=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?[+-]\d{2}:\d{2}$/;
-j.calls.forEach(function(c){
-if(!c||typeof c.id!=='string'||!c.id||ids.has(c.id))throw new Error('missing or duplicate call ID');ids.add(c.id);
-['organization','person','title','category','status','format'].forEach(function(k){if(typeof c[k]!=='string')throw new Error('invalid '+k+' in '+c.id)});
-if(['jobs','campus','clubs','networking'].indexOf(c.category)<0||['scheduled','completed','done','pending'].indexOf(c.status)<0)throw new Error('invalid category or status in '+c.id);
-if(!Array.isArray(c.prep)||c.prep.some(function(s){return typeof s!=='string'}))throw new Error('invalid prep in '+c.id);
-if(c.status==='pending'){if(c.start!==null||c.end!==null)throw new Error('pending calls need null dates');}
-else {if(typeof c.start!=='string'||!datePattern.test(c.start)||!Number.isFinite(Date.parse(c.start)))throw new Error('invalid start in '+c.id);
-if(c.end!==null&&(typeof c.end!=='string'||!datePattern.test(c.end)||!Number.isFinite(Date.parse(c.end))||Date.parse(c.end)<Date.parse(c.start)))throw new Error('invalid end in '+c.id);}
-});data=j;TZ=j.timeZone;
-var u=j.updatedAt?new Date(j.updatedAt):null;meta.textContent='Updated '+(u&&!isNaN(u)?u.toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'unknown')+' · times '+TZ.split('/').pop().replace('_',' ');
-render();setInterval(render,60000)}).catch(function(e){fail(e.message)});
-})();
-</script></body></html>
+<meta http-equiv="refresh" content="0; url=/apps">
+<title>Moved · Michael Han</title>
+</head>
+<body><p>This page moved to <a href="/apps">/apps</a>.</p></body>
+</html>
